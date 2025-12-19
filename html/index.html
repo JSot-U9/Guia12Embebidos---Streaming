@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Streaming HLS — Multi-Stream</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="ui.css" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+  <!-- Definir streams aquí -->
+  <script>
+    // Ajusta esta lista con los nombres de tus streams
+    window.__STREAMS__ = ["cam1", "cam2", "cam3"];
+    // Intervalo de comprobación (ms)
+    window.__CHECK_INTERVAL_MS__ = 2000;
+  </script>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-content">
+      <div style="display:flex;align-items:center;gap:10px">
+        <strong class="logo-text">📡 Multi-Stream HLS</strong>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-link active" href="#">Live</a>
+      </nav>
+
+      <div class="server-status">
+        <span class="status-dot online"></span>
+        <span>Servidor</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section class="glass-card hero-section">
+      <h1 class="hero-title">Transmisiones simultáneas</h1>
+      <p class="subtitle">Cada transmisión tiene su propia máquina de estado y reproductor.</p>
+    </section>
+
+    <section class="glass-card player-container">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0">Transmisiones</h3>
+        <div class="viewer-count">Multi-client</div>
+      </div>
+
+      <div id="streamsGrid" class="streams-grid"></div>
+    </section>
+
+  </main>
+
+  <footer style="text-align:center;margin-top:30px;color:#94a3b8;font-size:13px">
+    Multi-stream HLS • Arquitectura reactiva
+  </footer>
+
+  <!-- Scripts (orden IMPORTANTE) -->
+  <script src="state.js"></script>
+  <script src="monitor.js"></script>
+  <script src="player.js"></script>
+
+  <script>
+    // Inicialización: crear cards y arrancar monitor
+    (function () {
+      const streams = Array.isArray(window.__STREAMS__) ? window.__STREAMS__ : ['cam1'];
+      // crear UI
+      if (window.streamingUI && typeof window.streamingUI.createAll === 'function') {
+        window.streamingUI.createAll(streams);
+      } else {
+        console.warn('streamingUI no disponible');
+      }
+
+      // arrancar monitor
+      if (window.streamingMonitor && typeof window.streamingMonitor.startAll === 'function') {
+        window.streamingMonitor.startAll(streams, window.__CHECK_INTERVAL_MS__ || 2000);
+      } else {
+        // fallback: start per stream
+        streams.forEach(s => {
+          if (window.streamingMonitor && typeof window.streamingMonitor.start === 'function') {
+            window.streamingMonitor.start(s, window.__CHECK_INTERVAL_MS__ || 2000);
+          }
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
+
